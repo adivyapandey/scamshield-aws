@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScamShield — AWS Cloud-Native Cyber Defense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Floating Pill Navigation (Matches Reference Slide 7) -->
+  <header class="top-nav">
+    <div class="nav-pill nav-left">
+      <a href="#scanner" data-en="Scan Threat" data-hi="स्कैन करें">स्कैन करें</a>
+      <a href="#awareness" data-en="Awareness" data-hi="सचेत रहें">सचेत रहें</a>
+      <a href="#workflow" data-en="AWS Stack" data-hi="AWS आर्किटेक्चर">AWS आर्किटेक्चर</a>
+    </div>
+
+    <div class="nav-pill nav-center">
+      <span class="brand-dots" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span class="brand-name">ScamShield</span>
+      <span class="aws-badge">AWS</span>
+    </div>
+
+    <div class="nav-pill nav-right">
+      <button id="langToggle" class="lang-btn" type="button" title="Switch Language">English</button>
+      <a href="tel:1930" class="btn-dark-pill" data-en="Call 1930" data-hi="1930 कॉल करें">1930 कॉल करें</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Live Scanner Section (Slide 7 Layout) -->
+    <section id="scanner" class="hero-section container">
+      <div class="hero-left">
+        <p class="eyebrow">01 &nbsp;·&nbsp; <span data-en="AWS CLOUD-NATIVE CYBER DEFENSE" data-hi="AWS क्लाउड-नेटिव साइबर सुरक्षा">AWS क्लाउड-नेटिव साइबर सुरक्षा</span></p>
+        <h1 class="hero-title" data-en="Cyber safety that thinks ahead." data-hi="साइबर ठगी से पहले, एक पल की जांच।">साइबर ठगी से पहले, एक पल की जांच।</h1>
+        <p class="hero-subtitle" data-en="Analyze suspicious SMS, WhatsApp forwards, phishing URLs, or payment screenshots in seconds—powered by AWS Lambda, DynamoDB, and Amazon Rekognition." data-hi="संदिग्ध SMS, WhatsApp फॉरवर्ड, फ़र्ज़ी लिंक या पेमेंट स्क्रीनशॉट को सेकंडों में जांचें—AWS Lambda, DynamoDB और Amazon Rekognition द्वारा संचालित।">
+          संदिग्ध SMS, WhatsApp फॉरवर्ड, फ़र्ज़ी लिंक या पेमेंट स्क्रीनशॉट को सेकंडों में जांचें—AWS Lambda, DynamoDB और Amazon Rekognition द्वारा संचालित।
+        </p>
+
+        <!-- Primary Interactive Scanner Box with Corner Brackets -->
+        <div class="bracket-box scanner-card">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+
+          <div class="scanner-tabs">
+            <button class="tab-btn active" data-tab="text" data-en="Message / URL" data-hi="मैसेज / लिंक जांचें">मैसेज / लिंक जांचें</button>
+            <button class="tab-btn" data-tab="image" data-en="Screenshot OCR" data-hi="स्क्रीनशॉट अपलोड">स्क्रीनशॉट अपलोड</button>
+            <button class="tab-btn" data-tab="sample" data-en="Try Scam Sample" data-hi="सैंपल टेस्ट करें">सैंपल टेस्ट करें</button>
+          </div>
+
+          <div id="tab-text" class="tab-panel active">
+            <textarea id="threatInput" rows="3" placeholder="यहाँ कोई भी संदिग्ध मैसेज, बैंक KYC लिंक या UPI रिक्वेस्ट पेस्ट करें..."></textarea>
+          </div>
+
+          <div id="tab-image" class="tab-panel">
+            <label class="upload-zone" for="screenshotInput">
+              <input type="file" id="screenshotInput" accept="image/*" hidden />
+              <span class="mono-tag">AMAZON REKOGNITION OCR</span>
+              <p id="fileNameLabel" data-en="Click to select a suspicious WhatsApp or UPI screenshot" data-hi="संदिग्ध WhatsApp या UPI स्क्रीनशॉट चुनने के लिए क्लिक करें">संदिग्ध WhatsApp या UPI स्क्रीनशॉट चुनने के लिए क्लिक करें</p>
+            </label>
+          </div>
+
+          <div class="scanner-actions">
+            <button id="analyzeBtn" class="btn-primary-dark" type="button" data-en="Analyze on AWS" data-hi="अभी जांचें (AWS Scan)">अभी जांचें (AWS Scan)</button>
+            <button id="voiceBtn" class="btn-bracket" type="button" data-en="Voice Input" data-hi="बोलकर लिखें">
+              <span class="corner tl"></span><span class="corner tr"></span>
+              <span class="corner bl"></span><span class="corner br"></span>
+              बोलकर लिखें
+            </button>
+          </div>
+
+          <!-- Live Scan Verdict Output -->
+          <div id="scanResult" class="result-panel hidden">
+            <div class="result-header">
+              <span id="riskBadge" class="risk-pill">HIGH RISK</span>
+              <span id="awsLatency" class="mono-meta">AWS Lambda · 142ms · DynamoDB Match</span>
+            </div>
+            <h3 id="resultHeadline"></h3>
+            <p id="resultExplanation"></p>
+            <ul id="resultReasons" class="reason-list"></ul>
+
+            <div class="emergency-bar">
+              <a href="tel:1930" class="btn-primary-dark" data-en="Dial 1930 Helpline" data-hi="1930 पर तुरंत कॉल करें">1930 पर तुरंत कॉल करें</a>
+              <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="btn-outline" data-en="Report on cybercrime.gov.in ↗" data-hi="cybercrime.gov.in पर रिपोर्ट करें ↗">cybercrime.gov.in पर रिपोर्ट करें ↗</a>
+              <button id="copyEvidenceBtn" class="btn-outline" type="button" data-en="Copy 1930 Evidence Draft" data-hi="शिकायत ड्राफ्ट कॉपी करें">शिकायत ड्राफ्ट कॉपी करें</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Node Constellation Visualization (Slide 7 Right Graphic) -->
+      <div class="hero-right">
+        <canvas id="threatCanvas" width="480" height="440" aria-label="Live AWS Threat Telemetry Network"></canvas>
+        <div class="canvas-caption">
+          <span class="mono-tag">LIVE TELEMETRY · AP-SOUTH-1 (MUMBAI)</span>
+          <p data-en="Real-time threat correlation across reported phishing domains and UPI handles." data-hi="रिपोर्ट किए गए फ़िशिंग डोमेन और संदिग्ध नंबरों का लाइव क्लाउड विश्लेषण।">रिपोर्ट किए गए फ़िशिंग डोमेन और संदिग्ध नंबरों का लाइव क्लाउड विश्लेषण।</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- Awareness Video & Official Quote Section (Slide 6 Layout) -->
+    <section id="awareness" class="quote-section container">
+      <div class="video-card">
+        <div class="video-wrapper">
+          <!-- Official Cyber Dost / I4C Awareness Embed -->
+          <iframe
+            src="https://www.youtube.com/embed/XozFbjJD-Z8?rel=0"
+            title="Stop Think Take Action | Amitabh Bachchan | CyberDost I4C"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+          <span class="video-duration">0:58 · I4C</span>
+        </div>
+        <p class="mono-tag" style="margin-top: 10px;">
+            Courtesy — CyberDost I4C Official YouTube Channel (@cyberdosti4c)
+        </p>
+      </div>
+
+      <div class="quote-content">
+        <blockquote class="editorial-quote" data-en="“No government agency, police officer, or CBI official ever conducts an interrogation or ‘Digital Arrest’ over a video call. Stay calm, disconnect immediately, and dial 1930.”" data-hi="“कोई भी सरकारी एजेंसी, पुलिस या CBI अधिकारी वीडियो कॉल पर पूछताछ या ‘डिजिटल अरेस्ट’ नहीं करता। घबराएं नहीं, तुरंत कॉल काटें और 1930 पर सूचना दें।”">
+          “कोई भी सरकारी एजेंसी, पुलिस या CBI अधिकारी वीडियो कॉल पर पूछताछ या ‘डिजिटल अरेस्ट’ नहीं करता। घबराएं नहीं, तुरंत कॉल काटें और 1930 पर सूचना दें।”
+        </blockquote>
+        <div class="quote-author">
+          <div>
+            <strong>Indian Cyber Crime Coordination Centre (I4C)</strong>
+            <span data-en="Ministry of Home Affairs · National Helpline 1930" data-hi="गृह मंत्रालय, भारत सरकार · राष्ट्रीय हेल्पलाइन 1930">गृह मंत्रालय, भारत सरकार · राष्ट्रीय हेल्पलाइन 1930</span>
+          </div>
+          <span class="org-mark">CyberDost</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- Cyber Crime Trend Graph + Drop-Cap Narrative (Slide 5 Layout) -->
+    <section class="graph-section container">
+      <div class="graph-box">
+        <svg viewBox="0 0 500 320" class="trend-svg" role="img" aria-label="Cyber Fraud Growth vs Citizen Awareness Graph">
+          <!-- Axes -->
+          <line x1="55" y1="30" x2="55" y2="275" stroke="#9E9D94" stroke-dasharray="3,3" />
+          <line x1="55" y1="275" x2="475" y2="275" stroke="#9E9D94" stroke-dasharray="3,3" />
+          <text x="20" y="160" transform="rotate(-90 20,160)" class="svg-axis">INCIDENTS &amp; COMPLEXITY</text>
+          <text x="60" y="298" class="svg-axis">2021 — 2026 (INDIA)</text>
+
+          <!-- Red Curve: Rapidly Rising Cyber Scams -->
+          <path d="M 65 262 Q 250 245, 455 55" fill="none" stroke="#C84B31" stroke-width="2.5" />
+          <circle cx="455" cy="55" r="4.5" fill="#C84B31" />
+          <rect x="275" y="24" width="188" height="32" fill="#EAE9E2" />
+          <text x="369" y="38" text-anchor="middle" class="svg-label-red">SOPHISTICATION OF</text>
+          <text x="369" y="50" text-anchor="middle" class="svg-label-red">ONLINE FINANCIAL FRAUD</text>
+
+          <!-- Green Curve: Traditional Manual Verification -->
+          <path d="M 65 264 Q 260 256, 455 236" fill="none" stroke="#5B6E3A" stroke-width="2.2" />
+          <circle cx="455" cy="236" r="4.5" fill="#5B6E3A" />
+          <rect x="285" y="244" width="175" height="28" fill="#EAE9E2" />
+          <text x="372" y="256" text-anchor="middle" class="svg-label-green">MANUAL VERIFICATION</text>
+          <text x="372" y="267" text-anchor="middle" class="svg-label-green">CAPACITY OF CITIZENS</text>
+
+          <!-- Vertical Gap Indicator -->
+          <line x1="455" y1="64" x2="455" y2="226" stroke="#1C1C1A" stroke-width="1.3" />
+          <polygon points="455,62 451,70 459,70" fill="#1C1C1A" />
+          <polygon points="455,228 451,220 459,220" fill="#1C1C1A" />
+          <rect x="305" y="132" width="142" height="22" fill="#1C1C1A" />
+          <text x="376" y="146" text-anchor="middle" class="svg-badge-text">PROTECTION GAP</text>
+        </svg>
+      </div>
+
+      <div class="narrative-box">
+        <p class="dropcap-para">
+          <span class="dropcap">आ<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span></span>
+          <span data-en="online fraud in India is outpacing human vigilance. Scammers disguise fake APK files, cloned bank portals, and urgent KYC warnings inside everyday messages. Families and senior citizens rarely have the technical tools to verify domain age or hidden redirects before clicking." data-hi="ज भारत में ऑनलाइन ठगी की रफ़्तार आम नागरिक की सतर्कता से कहीं आगे निकल चुकी है। ठग रोज़मर्रा के मैसेज में फ़र्ज़ी APK फ़ाइलें, नकली बैंक लिंक और अर्जेंट KYC की चेतावनी छिपाकर भेजते हैं। लिंक पर क्लिक करने से पहले उसकी असली उम्र या धोखाधड़ी की पहचान करना आम लोगों के लिए मुश्किल होता है।">
+            ज भारत में ऑनलाइन ठगी की रफ़्तार आम नागरिक की सतर्कता से कहीं आगे निकल चुकी है। ठग रोज़मर्रा के मैसेज में फ़र्ज़ी APK फ़ाइलें, नकली बैंक लिंक और अर्जेंट KYC की चेतावनी छिपाकर भेजते हैं। लिंक पर क्लिक करने से पहले उसकी असली उम्र या धोखाधड़ी की पहचान करना आम लोगों के लिए मुश्किल होता है।
+          </span>
+        </p>
+        <p data-en="ScamShield bridges this protection gap using AWS serverless intelligence—inspecting domain forensics, extracting text from screenshots, and cross-checking community threat reports in milliseconds." data-hi="ScamShield इसी सुरक्षा अंतर को AWS सर्वरलेस तकनीक से भरता है—यह डोमेन की गहराई से जांच करता है, स्क्रीनशॉट से टेक्स्ट पढ़ता है और मिलीसेकंड में खतरे की चेतावनी देता है।">
+          ScamShield इसी सुरक्षा अंतर को AWS सर्वरलेस तकनीक से भरता है—यह डोमेन की गहराई से जांच करता है, स्क्रीनशॉट से टेक्स्ट पढ़ता है और मिलीसेकंड में खतरे की चेतावनी देता है।
+        </p>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- How It Works + AWS Architecture Stack (Slide 4 Layout) -->
+    <section id="workflow" class="vision-section container">
+      <div class="dark-vision-card">
+        <span class="mono-tag light">THE ARCHITECTURE</span>
+        <h2 data-en="Verification should happen before you click." data-hi="जांच क्लिक करने से पहले होनी चाहिए।">जांच क्लिक करने से पहले होनी चाहिए।</h2>
+        <p data-en="Citizens shouldn't need cybersecurity training to stay safe. ScamShield runs forensic checks on AWS Lambda and DynamoDB, translating technical red flags into plain Hindi and regional advice." data-hi="सुरक्षित रहने के लिए हर नागरिक को साइबर एक्सपर्ट बनने की ज़रूरत नहीं है। ScamShield सारा तकनीकी विश्लेषण AWS Lambda और DynamoDB पर करता है और आपको सीधी, सरल भाषा में सलाह देता है।">
+          सुरक्षित रहने के लिए हर नागरिक को साइबर एक्सपर्ट बनने की ज़रूरत नहीं है। ScamShield सारा तकनीकी विश्लेषण AWS Lambda और DynamoDB पर करता है और आपको सीधी, सरल भाषा में सलाह देता है।
+        </p>
+      </div>
+
+      <div class="stack-diagram">
+        <div class="bracket-box stack-step">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <strong>Step 1 · Citizen Input (AWS Amplify)</strong>
+          <p data-en="Paste an SMS, URL, or upload a payment screenshot on our lightweight web interface." data-hi="संदिग्ध SMS, लिंक पेस्ट करें या पेमेंट स्क्रीनशॉट अपलोड करें।">संदिग्ध SMS, लिंक पेस्ट करें या पेमेंट स्क्रीनशॉट अपलोड करें।</p>
+        </div>
+
+        <div class="stack-row-split">
+          <div class="bracket-box stack-step">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <strong>Step 2 · AWS Lambda &amp; Rekognition</strong>
+            <p data-en="Extracts screenshot text, inspects domain age, and detects urgency/phishing patterns." data-hi="स्क्रीनशॉट का टेक्स्ट पढ़ता है और डोमेन की उम्र व फ़िशिंग पैटर्न जांचता है।">स्क्रीनशॉट का टेक्स्ट पढ़ता है और डोमेन की उम्र व फ़िशिंग पैटर्न जांचता है।</p>
+          </div>
+          <div class="bracket-box stack-logo-box" aria-label="AWS Cloud">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <span class="brand-dots large"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+        </div>
+
+        <div class="bracket-box stack-step">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <strong>Step 3 · DynamoDB Threat Ledger &amp; Amazon Translate</strong>
+          <p data-en="Matches against reported Indian scam signatures and translates guidance into Hindi &amp; regional languages." data-hi="पुराने स्कैम रिकॉर्ड से मिलान कर हिंदी व भारतीय भाषाओं में स्पष्ट चेतावनी देता है।">पुराने स्कैम रिकॉर्ड से मिलान कर हिंदी व भारतीय भाषाओं में स्पष्ट चेतावनी देता है।</p>
+        </div>
+
+        <div class="service-pills-row">
+          <span class="service-chip">Amplify</span>
+          <span class="service-chip">Lambda</span>
+          <span class="service-chip">API Gateway</span>
+          <span class="service-chip">DynamoDB</span>
+          <span class="service-chip">Rekognition</span>
+          <span class="service-chip">Translate</span>
+        </div>
+
+        <div class="bracket-box stack-step">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <strong>Step 4 · 1930 Rapid Action &amp; Evidence Dispatch</strong>
+          <p data-en="Generates a structured complaint summary ready for 1930 helpline and cybercrime.gov.in." data-hi="1930 हेल्पलाइन और cybercrime.gov.in के लिए तुरंत सबूत और शिकायत ड्राफ्ट तैयार करता है।">1930 हेल्पलाइन और cybercrime.gov.in के लिए तुरंत सबूत और शिकायत ड्राफ्ट तैयार करता है।</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- 4 Specialized Modules + Dark Preview Panel (Slide 2 Layout) -->
+    <section class="modules-section container">
+      <div class="section-head-split">
+        <div>
+          <p class="eyebrow">04 &nbsp;·&nbsp; <span data-en="DEFENSE MODULES" data-hi="सुरक्षा मॉड्यूल">सुरक्षा मॉड्यूल</span></p>
+          <h2 data-en="One platform. Four layers of protection." data-hi="एक प्लेटफ़ॉर्म। सुरक्षा की चार परतें।">एक प्लेटफ़ॉर्म। सुरक्षा की चार परतें।</h2>
+        </div>
+        <p class="head-desc" data-en="Click any module below to inspect how ScamShield protects everyday digital transactions across India." data-hi="नीचे किसी भी मॉड्यूल पर क्लिक करके देखें कि ScamShield रोज़मर्रा के डिजिटल लेनदेन को कैसे सुरक्षित रखता है।">
+          नीचे किसी भी मॉड्यूल पर क्लिक करके देखें कि ScamShield रोज़मर्रा के डिजिटल लेनदेन को कैसे सुरक्षित रखता है।
+        </p>
+      </div>
+
+      <div class="modules-grid">
+        <div class="modules-list">
+          <button class="bracket-box module-item active" data-module="forensics" type="button">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <span class="mono-tag">DOMAIN &amp; URL FORENSICS</span>
+            <h3>Link &amp; APK Inspector</h3>
+            <p data-en="Flags newly registered lookalike domains, shortened URLs, and malicious .apk download links." data-hi="नए बने नकली बैंक डोमेन, शॉर्ट लिंक और खतरनाक .apk फ़ाइलों की तुरंत पहचान।">नए बने नकली बैंक डोमेन, शॉर्ट लिंक और खतरनाक .apk फ़ाइलों की तुरंत पहचान।</p>
+          </button>
+
+          <button class="bracket-box module-item" data-module="ocr" type="button">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <span class="mono-tag">AMAZON REKOGNITION</span>
+            <h3>Screenshot OCR Reader</h3>
+            <p data-en="Reads text inside suspicious WhatsApp chats, fake courier receipts, and QR payment requests." data-hi="संदिग्ध WhatsApp चैट, नकली कूरियर रसीद और QR पेमेंट स्क्रीनशॉट से टेक्स्ट निकालकर जांच।">संदिग्ध WhatsApp चैट, नकली कूरियर रसीद और QR पेमेंट स्क्रीनशॉट से टेक्स्ट निकालकर जांच।</p>
+          </button>
+
+          <button class="bracket-box module-item" data-module="ledger" type="button">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <span class="mono-tag">AMAZON DYNAMODB</span>
+            <h3>Community Threat Ledger</h3>
+            <p data-en="Stores anonymized scam hashes so once one citizen reports a fraud number, everyone is warned." data-hi="एक नागरिक द्वारा रिपोर्ट किए गए स्कैम नंबर या लिंक से पूरे समुदाय को तुरंत अलर्ट।">एक नागरिक द्वारा रिपोर्ट किए गए स्कैम नंबर या लिंक से पूरे समुदाय को तुरंत अलर्ट।</p>
+          </button>
+
+          <button class="bracket-box module-item" data-module="dispatch" type="button">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <span class="mono-tag">1930 RAPID RESPONSE</span>
+            <h3>Cyber Evidence Drafter</h3>
+            <p data-en="Formats timestamps, sender details, and risk indicators for fast filing on cybercrime.gov.in." data-hi="cybercrime.gov.in पर तेज़ शिकायत के लिए समय, लिंक और प्रमाण का तैयार ड्राफ्ट।">cybercrime.gov.in पर तेज़ शिकायत के लिए समय, लिंक और प्रमाण का तैयार ड्राफ्ट।</p>
+          </button>
+        </div>
+
+        <div class="module-preview-pane" id="modulePreview">
+          <span class="mono-tag light">LIVE MODULE INSPECTOR · AWS LAMBDA</span>
+          <h3 id="previewTitle">Domain &amp; URL Forensics Engine</h3>
+          <pre id="previewCode">{
+  "target": "http://sbi-kyc-update-alert24.in",
+  "aws_service": "AWS Lambda + DynamoDB",
+  "domain_age_days": 2,
+  "ssl_issuer": "Unverified Free Cert",
+  "verdict": "CRITICAL PHISHING RISK (96%)",
+  "recommended_action": "Do not enter OTP. Report to 1930."
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <!-- FAQ Accordion Section (Slide 2 Bottom Layout) -->
+    <section class="faq-section container">
+      <div class="section-head-split">
+        <div>
+          <p class="eyebrow">05 &nbsp;·&nbsp; FAQ</p>
+          <h2 data-en="What citizens ask before trusting ScamShield" data-hi="नागरिकों के ज़रूरी सवाल">नागरिकों के ज़रूरी सवाल</h2>
+        </div>
+        <p class="head-desc" data-en="Clear answers on privacy, AWS cloud security, and emergency golden-hour reporting." data-hi="गोपनीयता, AWS क्लाउड सुरक्षा और गोल्डन ऑवर में शिकायत दर्ज करने से जुड़ी स्पष्ट जानकारी।">
+          गोपनीयता, AWS क्लाउड सुरक्षा और गोल्डन ऑवर में शिकायत दर्ज करने से जुड़ी स्पष्ट जानकारी।
+        </p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary data-en="Are my personal screenshots or bank details saved permanently?" data-hi="क्या मेरे निजी स्क्रीनशॉट या बैंक विवरण सर्वर पर सेव रहते हैं?">क्या मेरे निजी स्क्रीनशॉट या बैंक विवरण सर्वर पर सेव रहते हैं? <span>+</span></summary>
+          <p data-en="No. Screenshots are processed in-memory by AWS Lambda and Amazon Rekognition solely to extract suspicious text and links, then immediately discarded. Only anonymized threat hashes are logged in DynamoDB." data-hi="नहीं। स्क्रीनशॉट केवल संदिग्ध टेक्स्ट और लिंक निकालने के लिए प्रोसेस होते हैं और तुरंत हटा दिए जाते हैं। डेटाबेस में केवल संदिग्ध लिंक/नंबर का एनोनिमस रिकॉर्ड रखा जाता है।">
+            नहीं। स्क्रीनशॉट केवल संदिग्ध टेक्स्ट और लिंक निकालने के लिए प्रोसेस होते हैं और तुरंत हटा दिए जाते हैं। डेटाबेस में केवल संदिग्ध लिंक/नंबर का एनोनिमस रिकॉर्ड रखा जाता है।
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary data-en="What is the 'Golden Hour' after an online financial fraud?" data-hi="ऑनलाइन ठगी होने के बाद 'गोल्डन ऑवर' क्या होता है?">ऑनलाइन ठगी होने के बाद 'गोल्डन ऑवर' क्या होता है? <span>+</span></summary>
+          <p data-en="The first 1 to 2 hours after unauthorized money transfer are critical. Calling 1930 immediately allows banks and I4C to freeze the fraudster's account before funds are withdrawn." data-hi="पैसे कटने के बाद के पहले 1 से 2 घंटे सबसे महत्वपूर्ण होते हैं। तुरंत 1930 पर कॉल करने से बैंक और पुलिस ठग के खाते को फ्रीज़ कर सकते हैं।">
+            पैसे कटने के बाद के पहले 1 से 2 घंटे सबसे महत्वपूर्ण होते हैं। तुरंत 1930 पर कॉल करने से बैंक और पुलिस ठग के खाते को फ्रीज़ कर सकते हैं।
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary data-en="Which AWS services power this application?" data-hi="इस एप्लिकेशन में कौन-सी AWS क्लाउड सर्विसेज इस्तेमाल हुई हैं?">इस एप्लिकेशन में कौन-सी AWS क्लाउड सर्विसेज इस्तेमाल हुई हैं? <span>+</span></summary>
+          <p data-en="ScamShield is hosted on AWS Amplify and uses Amazon API Gateway, AWS Lambda (Python), Amazon DynamoDB, Amazon Rekognition (OCR), and Amazon Translate." data-hi="ScamShield को AWS Amplify पर होस्ट किया गया है और इसके बैकएंड में Amazon API Gateway, AWS Lambda, Amazon DynamoDB, Amazon Rekognition और Amazon Translate का उपयोग किया गया है।">
+            ScamShield को AWS Amplify पर होस्ट किया गया है और इसके बैकएंड में Amazon API Gateway, AWS Lambda, Amazon DynamoDB, Amazon Rekognition और Amazon Translate का उपयोग किया गया है।
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dark CTA Banner + Grid Footer (Slide 1 Layout) -->
+  <section class="cta-banner">
+    <h2 data-en="Verify before you trust." data-hi="भरोसा करने से पहले, जांच करें।">भरोसा करने से पहले, जांच करें।</h2>
+    <p data-en="Built for India’s digital citizens on Amazon Web Services." data-hi="भारत के डिजिटल नागरिकों की सुरक्षा के लिए AWS क्लाउड पर निर्मित।">भारत के डिजिटल नागरिकों की सुरक्षा के लिए AWS क्लाउड पर निर्मित।</p>
+    <div class="cta-buttons">
+      <a href="#scanner" class="btn-light-pill" data-en="Scan a Message" data-hi="मैसेज जांचें">मैसेज जांचें</a>
+      <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="btn-dark-outline" data-en="National Cyber Portal" data-hi="राष्ट्रीय साइबर पोर्टल">राष्ट्रीय साइबर पोर्टल</a>
+    </div>
+  </section>
+
+  <footer class="site-footer container">
+    <div class="footer-grid">
+      <div class="bracket-box footer-col">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="mono-tag">PLATFORM</span>
+        <strong>ScamShield AWS Cloud Edition</strong>
+      </div>
+      <div class="bracket-box footer-col">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="mono-tag">HELPLINE</span>
+        <a href="tel:1930">Dial 1930</a>
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="bracket-box footer-col">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="mono-tag">AWS STACK</span>
+        <span>Amplify · Lambda</span>
+        <span>DynamoDB · Rekognition</span>
+      </div>
+      <div class="bracket-box footer-col status-col">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="status-badge">● ALL AWS SERVICES NORMAL</span>
+        <small>CAMPUS TO CLOUD · IIT BOMBAY × AWS</small>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
