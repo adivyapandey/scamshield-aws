@@ -165,7 +165,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
-// 3. Real Screenshot Base64 Reader + Preview for Amazon Bedrock Vision OCR
+// 3. Real Screenshot Base64 Reader + Preview for Vision OCR
 const screenshotInput = document.getElementById("screenshotInput");
 const screenshotPreview = document.getElementById("screenshotPreview");
 const fileNameLabel = document.getElementById("fileNameLabel");
@@ -257,7 +257,19 @@ voiceBtn.addEventListener("click", () => {
   recognition.start();
 });
 
-// 5. Core Threat Analysis (Live AWS Lambda + Amazon Bedrock Multimodal AI)
+// Helper: Extract text from uploaded screenshot via Tesseract OCR
+async function extractScreenshotOcrText(imageDataUrl) {
+  if (!imageDataUrl || !window.Tesseract) return "";
+  try {
+    const ocrLangs = currentLangCode === "hi" ? "eng+hin" : "eng";
+    const result = await window.Tesseract.recognize(imageDataUrl, ocrLangs);
+    return (result?.data?.text || "").replace(/\s+/g, " ").trim();
+  } catch {
+    return "";
+  }
+}
+
+// 5. Core Threat Analysis (Live AWS Lambda + Vision OCR + Cloud AI)
 document.getElementById("analyzeBtn").addEventListener("click", async () => {
   const text = document.getElementById("threatInput").value.trim();
 
@@ -272,19 +284,30 @@ document.getElementById("analyzeBtn").addEventListener("click", async () => {
 
   const analyzeBtn = document.getElementById("analyzeBtn");
   analyzeBtn.disabled = true;
-  analyzeBtn.textContent =
-    currentLangCode === "en"
-      ? `Analyzing in ${currentLangName} on AWS...`
-      : `AWS पर ${currentLangName} में जांच हो रही है...`;
 
   const startedAt = performance.now();
+  let extractedOcrText = "";
 
   try {
+    if (selectedImageBase64) {
+      analyzeBtn.textContent =
+        currentLangCode === "en"
+          ? "Reading Screenshot via Vision OCR..."
+          : "स्क्रीनशॉट का टेक्स्ट पढ़ा जा रहा है...";
+      extractedOcrText = await extractScreenshotOcrText(selectedImageBase64);
+    }
+
+    analyzeBtn.textContent =
+      currentLangCode === "en"
+        ? `Analyzing in ${currentLangName} on AWS...`
+        : `AWS पर ${currentLangName} में जांच हो रही है...`;
+
     const response = await fetch(AWS_API_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text,
+        ocr_text: extractedOcrText,
         language: currentLangCode,
         language_name: currentLangName,
         image: selectedImageBase64,
@@ -294,11 +317,12 @@ document.getElementById("analyzeBtn").addEventListener("click", async () => {
 
     const payload = await response.json();
     const latencyMs = Math.round(performance.now() - startedAt);
+    const combinedEvidence = [text, extractedOcrText].filter(Boolean).join(" | ");
 
     if (!response.ok || payload.error) {
       renderServiceNotice(payload, latencyMs);
     } else {
-      renderBedrockVerdict(payload, text, latencyMs);
+      renderBedrockVerdict(payload, combinedEvidence, latencyMs);
     }
   } catch (err) {
     renderServiceNotice({ details: err.message }, 0);
