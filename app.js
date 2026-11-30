@@ -109,8 +109,8 @@ function triggerGooglePageTranslation(gtCode) {
   if (combo) {
     combo.value = gtCode;
     combo.dispatchEvent(new Event("change"));
-    setTimeout(syncTranslatedDropCap, 650);
-    setTimeout(syncTranslatedDropCap, 1400);
+    setTimeout(syncTranslatedDropCap, 700);
+    setTimeout(syncTranslatedDropCap, 1500);
   }
 }
 
@@ -122,7 +122,10 @@ langSelect.addEventListener("change", () => {
   currentLangName = chosenOption.getAttribute("data-name") || chosenOption.textContent;
   const gtCode = chosenOption.getAttribute("data-gt") || "en";
 
-  const baseKey = currentLangCode === "en" ? "en" : "hi";
+  // Keep English source when Google Translate runs (gtCode !== "hi"), so English -> Indic translation stays accurate
+  const useHindiDirect = gtCode === "hi";
+  const baseKey = useHindiDirect ? "hi" : "en";
+
   document.querySelectorAll("[data-en]").forEach((el) => {
     const label = el.getAttribute(`data-${baseKey}`);
     if (label) el.textContent = label;
@@ -132,18 +135,16 @@ langSelect.addEventListener("change", () => {
   const dropcapBody = document.getElementById("dropcapBody");
   if (dropcapBody) {
     delete dropcapBody.dataset.translatedApplied;
-    const fullSource =
-      currentLangCode === "en"
-        ? dropcapBody.getAttribute("data-full-en")
-        : dropcapBody.getAttribute("data-full-hi");
+    const fullSource = useHindiDirect
+      ? dropcapBody.getAttribute("data-full-hi")
+      : dropcapBody.getAttribute("data-full-en");
     applyDropCapFromFullSentence(fullSource);
   }
 
   const input = document.getElementById("threatInput");
-  input.placeholder =
-    currentLangCode === "en"
-      ? "Paste any suspicious SMS, bank KYC link, or UPI payment request here..."
-      : `यहाँ कोई भी संदिग्ध मैसेज, लिंक या UPI रिक्वेस्ट पेस्ट करें (${currentLangName} में परिणाम के लिए)...`;
+  input.placeholder = useHindiDirect
+    ? `यहाँ कोई भी संदिग्ध मैसेज, लिंक या UPI रिक्वेस्ट पेस्ट करें (${currentLangName} में परिणाम के लिए)...`
+    : `Paste any suspicious SMS, bank KYC link, or UPI payment request here (AI verdict in ${currentLangName})...`;
 
   triggerGooglePageTranslation(gtCode);
 });
